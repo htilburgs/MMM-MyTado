@@ -41,6 +41,10 @@
     white-space: nowrap;
 }
 
+.tado-wrapper .tado-battery-normal { color: #28a745; }
+.tado-wrapper .tado-battery-low { color: #ff5555; }
+.tado-wrapper .tado-battery-unknown { color: #aaa; }
+
 .tado-wrapper .temp-cold { color: #1e90ff; }
 .tado-wrapper .temp-ok { color: #28a745; }
 .tado-wrapper .temp-hot { color: #ff4500; }
@@ -50,6 +54,11 @@
     gap: 4px;
     justify-content: flex-end;
     flex-wrap: wrap;
+}
+
+.tado-wrapper .tado-status-icons-compact {
+    max-width: 4.5em;
+    margin-left: auto;
 }
 
 .tado-wrapper .status-icon {

@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { Poller, normalizeConfig, sanitizeState, retryAt, DAY, MINUTE } = require("../lib/poller");
+const { Poller, normalizeConfig, sanitizeState, summarizeBattery, retryAt, DAY, MINUTE } = require("../lib/poller");
 const { Tado, AuthError } = require("node-tado-client");
 
 const flush = () => new Promise(resolve => setImmediate(resolve));
@@ -61,9 +61,9 @@ test("actual pinned dependency supports bulk states and rate-limit inspection", 
 
 test("normalizes invalid settings, preserves paid opt-in", () => {
     assert.deepEqual(normalizeConfig({ updateInterval: NaN, dailyRequestBudget: "80", debug: 1 }),
-        { updateInterval: 1800000, dailyRequestBudget: 80, debug: false });
+        { updateInterval: 1800000, dailyRequestBudget: 80, showBatteryStatus: false, batteryUpdateInterval: 21600000, debug: false });
     assert.deepEqual(normalizeConfig({ updateInterval: 100, dailyRequestBudget: 50000, debug: true }),
-        { updateInterval: MINUTE, dailyRequestBudget: 20000, debug: true });
+        { updateInterval: MINUTE, dailyRequestBudget: 20000, showBatteryStatus: false, batteryUpdateInterval: 21600000, debug: true });
 });
 
 test("initial refresh uses one batch per home and exposes no account data", async () => {
@@ -266,4 +266,82 @@ test("retry fallback and HTTP-date Retry-After supported", () => {
     const now = Date.UTC(2026, 0, 1);
     assert.equal(retryAt({ response: { headers: {} } }, now), now + DAY);
     assert.equal(retryAt({ response: { headers: { "retry-after": new Date(now + 120000).toUTCString() } } }, now), now + 121000);
+});
+
+test("battery summaries prioritize low and do not invent percentages or leak device IDs", () => {
+    const devices = [
+        { deviceType: "VA02", batteryState: "NORMAL", serialNo: "private-serial" },
+        { deviceType: "RU01", batteryState: "LOW", connectionState: { value: false } },
+        { deviceType: "SU02", batteryState: "NORMAL", connectionState: { value: false } },
+        { deviceType: "VA02" },
+        { deviceType: "BU01" },
+        { batteryState: "UNKNOWN" },
+        { batteryState: null },
+        null
+    ];
+    const summary = summarizeBattery(devices, 123);
+    assert.deepEqual(summary, { normal: 1, low: 1, unknown: 4, updatedAt: 123 });
+    assert.doesNotMatch(JSON.stringify(summary), /serial|private|percentage/);
+    assert.equal(summarizeBattery([{ deviceType: "BU01" }], 123), null);
+    assert.equal(summarizeBattery(undefined, 123), null);
+});
+
+test("battery status is read from existing zone metadata without separate device requests", async () => {
+    const s = setup();
+    let zoneReads = 0;
+    s.client.getZones = async () => {
+        zoneReads++;
+        return [
+            { id: 2, name: "Kitchen", type: "HEATING", devices: [{ batteryState: "LOW", serialNo: "secret-id" }] },
+            { id: 3, name: "Office", type: "HEATING", devices: [{ batteryState: "NORMAL" }] }
+        ];
+    };
+    await s.start();
+    assert.equal(s.last().status, "ready");
+    assert.equal(s.last().tadoHomes[0].zones[0].battery.low, 1);
+    assert.doesNotMatch(JSON.stringify(s.last()), /secret-id/);
+    assert.equal(s.poller.metadataInterval, DAY);
+    await s.tick();
+    assert.equal(zoneReads, 1);
+    assert.equal(s.saved.filter(e => e[0] === "budget").length, 4);
+    s.poller.stop();
+});
+
+test("enabling battery display refreshes battery metadata after six hours", async () => {
+    const s = setup();
+    let zoneReads = 0;
+    let batteryState = "NORMAL";
+    s.client.getZones = async () => {
+        zoneReads++;
+        return [
+            { id: 2, name: "Kitchen", type: "HEATING", devices: [{ batteryState }] },
+            { id: 3, name: "Office", type: "HEATING" }
+        ];
+    };
+    await s.start({ showBatteryStatus: true });
+    const first = s.last().tadoHomes[0].zones[0].battery;
+    assert.equal(first.normal, 1);
+    batteryState = "LOW";
+    for (let i = 0; i < 11; i++) await s.tick();
+    assert.equal(zoneReads, 1);
+    assert.deepEqual(s.last().tadoHomes[0].zones[0].battery, first);
+    await s.tick();
+    assert.equal(zoneReads, 2);
+    assert.equal(s.last().tadoHomes[0].zones[0].battery.low, 1);
+    assert.equal(s.last().tadoHomes[0].zones[0].battery.updatedAt, s.now());
+    assert.equal(s.calls.filter(c => c[0] === "me").length, 2);
+    assert.equal(s.calls.filter(c => c[0] === "states").length, 13);
+    s.poller.stop();
+});
+
+test("battery refresh interval is bounded, shared and reserved in daily budget", async () => {
+    assert.equal(normalizeConfig({ batteryUpdateInterval: 1 }).batteryUpdateInterval, 60 * MINUTE);
+    assert.equal(normalizeConfig({ batteryUpdateInterval: 2 * DAY }).batteryUpdateInterval, DAY);
+    const s = setup();
+    await s.start({ showBatteryStatus: true, batteryUpdateInterval: DAY });
+    assert.equal(s.poller.metadataInterval, DAY);
+    s.poller.configure("two", { showBatteryStatus: true, batteryUpdateInterval: 60 * MINUTE });
+    assert.equal(s.poller.metadataInterval, 60 * MINUTE);
+    assert.equal(s.poller.interval, 45 * MINUTE);
+    s.poller.stop();
 });

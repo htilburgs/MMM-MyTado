@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.0.4-dev.5
+
+- Always display battery icons in the existing status column.
+- Removed the separate battery-column implementation and the `batteryPosition` and `batteryColumnName` settings. Old values are ignored.
+- Retained optional battery display, low-battery-only mode, metadata schedule and API budget behavior.
+- Updated all affected frontend tests, including a regression check that obsolete options cannot add a fifth column.
+
+## 1.0.4-dev.4
+
+- Added `batteryPosition` with compact `"status"` placement as the default and separate `"column"` as an option.
+- Enabled low-battery-only mode by default when battery status is enabled; existing explicit configuration is respected.
+- Existing status icons remain visible, and the icon group can wrap to avoid excessive width.
+- Added three automated layout tests (38 tests total). No backend or API request changes.
+
+## 1.0.4-dev.3
+
+- Added optional battery-status column and configurable low-battery-only display.
+- Summarizes reported normal, low and unknown device battery states per zone without exposing serial numbers or inventing percentages.
+- Reuses the existing zone metadata calls; when enabled, the default six-hour refresh interval is adjustable and included in request budget planning.
+- Added seven automatic battery tests (35 total).
+- Battery reporting still requires a live test with the user’s devices; the classic API provides categorical status.
+
 ## 1.0.4-dev.2
 
 - Fixed hot-water zone ID 0 incorrectly being rejected by metadata validation.

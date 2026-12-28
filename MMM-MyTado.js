@@ -8,6 +8,9 @@ Module.register("MMM-MyTado", {
         showColumnHeaders: true,
         useColors: true,
         showLastUpdate: true,
+        showBatteryStatus: false,
+        showLowBatteryOnly: true,
+        batteryUpdateInterval: 21600000,
         debug: false,
         zoneColumnName: "ZONE",
         tempColumnName: "TEMP (°C)",
@@ -28,6 +31,8 @@ Module.register("MMM-MyTado", {
             config: {
                 updateInterval: this.config.updateInterval,
                 dailyRequestBudget: this.config.dailyRequestBudget,
+                showBatteryStatus: this.config.showBatteryStatus,
+                batteryUpdateInterval: this.config.batteryUpdateInterval,
                 debug: this.config.debug
             }
         });
@@ -68,6 +73,32 @@ Module.register("MMM-MyTado", {
         parent.appendChild(span);
     },
 
+    renderBatteryIndicator(zone) {
+        const battery = zone.battery;
+        const count = key => Number.isSafeInteger(battery?.[key]) && battery[key] > 0 ? battery[key] : 0;
+        const low = count("low");
+        const normal = count("normal");
+        const unknown = count("unknown");
+        if (this.config.showLowBatteryOnly === true && !low) return null;
+        // A device without battery information does not occupy space in STATUS.
+        if (!low && !normal && !unknown) return null;
+
+        // If the zone is currently unavailable, don't show a previously reported
+        // healthy battery as if it were current. Preserve any last reported low warning.
+        const unavailable = !zone.state || zone.state.online === false;
+        const state = low ? "low" : (unknown || unavailable) ? "unknown" : "normal";
+        const icon = state === "low" ? "🪫" : state === "normal" ? "🔋" : "?";
+        const countText = low > 1 ? " " + low : "";
+        const label = "Last reported batteries: " + normal + " normal, " + low + " low, " + unknown + " unknown";
+        const time = typeof battery.updatedAt === "number" ? new Date(battery.updatedAt) : null;
+        const details = label + (unavailable ? "; zone unavailable" : "") +
+            (time && Number.isFinite(time.getTime()) ? "; checked " + time.toLocaleString() : "");
+        const indicator = this.element("span", "status-icon tado-battery-" + state, icon + countText);
+        indicator.title = details;
+        indicator.setAttribute("aria-label", details);
+        return indicator;
+    },
+
     renderZone(zone) {
         const row = this.element("tr");
         const hotWater = this.isHotWater(zone);
@@ -88,14 +119,20 @@ Module.register("MMM-MyTado", {
         row.appendChild(this.element("td", "tado-humidity", hotWater ? "" :
             (typeof humidity === "number" && Number.isFinite(humidity) ? "💦 " + humidity.toFixed(0) + "%" : "-")));
 
+        const compactBattery = this.config.showBatteryStatus === true;
+
         const statusCell = this.element("td", "tado-status");
-        const icons = this.element("div", "tado-status-icons");
+        const icons = this.element("div", "tado-status-icons" + (compactBattery ? " tado-status-icons-compact" : ""));
         if (unavailable) this.statusIcon(icons, "⚠️", "Zone unavailable");
         else {
             if (heating > 0) this.statusIcon(icons, "🔥", "Heating");
             else if (!hotWater && power === "OFF" && heating === 0) this.statusIcon(icons, "❄️", "Frost protection / heating off");
             if (state.windowOpen) this.statusIcon(icons, "🪟", "Open window");
             if (hotWater) this.statusIcon(icons, "🩸", "Hot water");
+        }
+        if (compactBattery) {
+            const batteryIcon = this.renderBatteryIndicator(zone);
+            if (batteryIcon) icons.appendChild(batteryIcon);
         }
         statusCell.appendChild(icons);
         row.appendChild(statusCell);
