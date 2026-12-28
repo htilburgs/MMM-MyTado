@@ -206,3 +206,33 @@ test("obsolete battery column configuration is ignored and cannot add a fifth co
     assert.equal(all(dom, "tbody")[0].children[0].children.length, 4);
     assert.match(text(all(dom, "tbody")[0].children[0].children[3]), /🪫/);
 });
+
+test("only heating zones show a battery, even when hot water reports battery data", () => {
+    for (const showLowBatteryOnly of [false, true]) {
+        const instance = moduleInstance({ showBatteryStatus: true, showLowBatteryOnly });
+        const hotWaterState = { power: "ON", targetTemperature: 55 };
+        push(instance, [
+            { ...zone("Boiler normal", hotWaterState, "HOT_WATER"), battery: battery(1, 0, 0) },
+            { ...zone("Boiler low", hotWaterState, "HOT_WATER"), battery: battery(0, 1, 0) },
+            { ...zone("Boiler unknown", hotWaterState, "HOT_WATER"), battery: battery(0, 0, 1) },
+            { ...zone("Boiler offline", null, "HOT_WATER"), battery: battery(0, 1, 0) },
+            { ...zone("Warm Water", hotWaterState, ""), battery: battery(0, 1, 0) },
+            { ...zone("Other", state, "OTHER"), battery: battery(0, 1, 0) },
+            withBattery("Heating", battery(0, 1, 0))
+        ]);
+        const dom = instance.getDom();
+        const rows = all(dom, "tbody")[0].children;
+        for (const row of rows.slice(0, 6)) {
+            assert.doesNotMatch(text(row.children[3]), /🔋|🪫|\?/);
+            assert.equal(all(row.children[3], "span").some(span => span.className.includes("tado-battery-")), false);
+            assert.equal(row.children.length, 4);
+        }
+        for (const index of [0, 1, 2, 4]) {
+            assert.equal(rows[index].children[1].textContent, "55.0°");
+            assert.match(text(rows[index].children[3]), /🩸/);
+        }
+        assert.match(text(rows[3].children[3]), /⚠️/);
+        assert.match(text(rows[6].children[3]), /🪫/);
+        assert.equal(all(dom, "th").length, 4);
+    }
+});

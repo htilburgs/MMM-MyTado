@@ -345,3 +345,28 @@ test("battery refresh interval is bounded, shared and reserved in daily budget",
     assert.equal(s.poller.interval, 45 * MINUTE);
     s.poller.stop();
 });
+
+test("battery metadata is exclusive to heating zones, not hot water or other zones", async () => {
+    const devices = [{ batteryState: "LOW", deviceType: "RU01" }];
+    const s = setup({ client: {
+        getZones: async () => [
+            { id: 0, name: "Hot Water", type: "HOT_WATER", devices },
+            { id: 1, name: "Living room", type: "HEATING", devices },
+            { id: 2, name: "Other", type: "OTHER", devices }
+        ],
+        getZoneStates: async () => ({ zoneStates: {
+            "0": { setting: { power: "ON", temperature: { celsius: 55 } } },
+            "1": { sensorDataPoints: { insideTemperature: { celsius: 20 } } },
+            "2": {}
+        } })
+    } });
+    await s.start({ showBatteryStatus: true });
+    assert.equal(s.last().status, "ready");
+    const zones = s.last().tadoHomes[0].zones;
+    assert.equal(zones[0].battery, null);
+    assert.equal(zones[0].state.targetTemperature, 55);
+    assert.equal(zones[1].battery.low, 1);
+    assert.equal(zones[2].battery, null);
+    assert.equal(s.saved.filter(e => e[0] === "budget").length, 3);
+    s.poller.stop();
+});

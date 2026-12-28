@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.4-dev.7
+
+- Restricted battery aggregation and display to heating zones. Hot-water zones never show a battery status, even when a shared device reports one.
+- Retained hot-water temperature and droplet, the existing four-column layout, configuration and API request budget.
+- Added backend and frontend regression tests for hot water and other non-heating zones.
+
 ## 1.0.4-dev.6
 
 - Reduced horizontal table-cell padding and reserved more available width for zone names.

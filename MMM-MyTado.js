@@ -130,7 +130,7 @@ Module.register("MMM-MyTado", {
             if (state.windowOpen) this.statusIcon(icons, "🪟", "Open window");
             if (hotWater) this.statusIcon(icons, "🩸", "Hot water");
         }
-        if (compactBattery) {
+        if (compactBattery && !hotWater && zone.type === "HEATING") {
             const batteryIcon = this.renderBatteryIndicator(zone);
             if (batteryIcon) icons.appendChild(batteryIcon);
         }
