@@ -1,19 +1,23 @@
 {
   "name": "mmm-mytado",
-  "version": "1.0.0",
-  "description": "An Advanced Tado module for MagicMirror",
+  "version": "1.0.4-dev.1",
+  "description": "MagicMirror² module for tado° heating and hot water",
   "main": "MMM-MyTado.js",
   "dependencies": {
-    "node-tado-client":"^1.1.1"
+    "node-tado-client": "1.1.1"
   },
-   "repository": {
+  "repository": {
     "type": "git",
     "url": "git+https://github.com/htilburgs/MMM-MyTado.git"
   },
-   "author": "H. Tilburgs",
-   "license": "MIT",
-   "bugs": {
+  "author": "H. Tilburgs",
+  "license": "MIT",
+  "bugs": {
     "url": "https://github.com/htilburgs/MMM-MyTado/issues"
   },
-  "homepage": "https://github.com/htilburgs/MMM-MyTado#readme"
+  "homepage": "https://github.com/htilburgs/MMM-MyTado#readme",
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check MMM-MyTado.js && node --check node_helper.js && node --check lib/poller.js && node --check lib/storage.js"
+  }
 }

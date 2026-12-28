@@ -1,161 +1,179 @@
+/* global Module, document */
 Module.register("MMM-MyTado", {
     defaults: {
-        updateInterval: 1800000,          // 30 minutes
-        showZones: [],                    // [] = all zones
-        showHomeName: true,               // Show home name
-        showColumnHeaders: true,          // Show column headers
-        useColors: true,                  // true = temperature colors on, false = off
-        showLastUpdate: true,             // Show last update footer
+        updateInterval: 1800000,
+        dailyRequestBudget: 80,
+        showZones: [],
+        showHomeName: true,
+        showColumnHeaders: true,
+        useColors: true,
+        showLastUpdate: true,
+        debug: false,
         zoneColumnName: "ZONE",
         tempColumnName: "TEMP (°C)",
-        humidityColumnName: "",           // empty string = no title
+        humidityColumnName: "",
         statusColumnName: "STATUS",
-        lastUpdateName: "Last update"     // <-- customizable label
+        lastUpdateName: "Last update"
     },
 
-    getStyles: function () {
+    getStyles() {
         return ["MMM-MyTado.css"];
     },
 
-    start: function () {
+    start() {
         this.tadoData = null;
-        this.sendSocketNotification("CONFIG", this.config); // send config to Node helper
+        this.status = "loading";
+        this.sendSocketNotification("CONFIG", {
+            identifier: this.identifier,
+            config: {
+                updateInterval: this.config.updateInterval,
+                dailyRequestBudget: this.config.dailyRequestBudget,
+                debug: this.config.debug
+            }
+        });
     },
 
-    socketNotificationReceived: function (notification, payload) {
-        if (notification === "NEW_DATA") {
-            this.tadoData = payload;
-            this.updateDom();
+    socketNotificationReceived(notification, payload) {
+        if (notification !== "NEW_DATA" || !payload || typeof payload !== "object") return;
+        this.status = typeof payload.status === "string" ? payload.status : "error";
+        if (Array.isArray(payload.tadoHomes)) this.tadoData = payload;
+        this.updateDom();
+    },
+
+    element(tag, className, content) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (content !== undefined && content !== null) node.textContent = String(content);
+        return node;
+    },
+
+    temperature(value) {
+        return typeof value === "number" && Number.isFinite(value) ? value.toFixed(1) + "°" : "-";
+    },
+
+    isHotWater(zone) {
+        return /hotwater/i.test(String(zone.type || "").replace(/[_\s-]/g, "")) ||
+            /warm water/i.test(String(zone.name || ""));
+    },
+
+    temperatureColor(value) {
+        if (!this.config.useColors || typeof value !== "number" || !Number.isFinite(value)) return "";
+        return value < 18 ? "temp-cold" : value <= 22 ? "temp-ok" : "temp-hot";
+    },
+
+    statusIcon(parent, icon, title) {
+        const span = this.element("span", "status-icon", icon);
+        span.title = title;
+        span.setAttribute("aria-label", title);
+        parent.appendChild(span);
+    },
+
+    renderZone(zone) {
+        const row = this.element("tr");
+        const hotWater = this.isHotWater(zone);
+        const state = zone.state;
+        const unavailable = !state || state.online === false;
+        const current = unavailable ? null : state.currentTemperature;
+        const target = unavailable ? null : state.targetTemperature;
+        const power = unavailable ? null : state.power;
+        const heating = unavailable ? null : state.heatingPower;
+        const humidity = unavailable ? null : state.humidity;
+        const tempText = hotWater
+            ? (power === "OFF" ? "OFF" : this.temperature(target))
+            : (current == null && target == null && power !== "OFF" ? "-" :
+                this.temperature(current) + " / " + (power === "OFF" ? "OFF" : this.temperature(target)));
+
+        row.appendChild(this.element("td", "tado-zone", zone.name));
+        row.appendChild(this.element("td", "tado-temp " + this.temperatureColor(hotWater ? null : current), tempText));
+        row.appendChild(this.element("td", "tado-humidity", hotWater ? "" :
+            (typeof humidity === "number" && Number.isFinite(humidity) ? "💦 " + humidity.toFixed(0) + "%" : "-")));
+
+        const statusCell = this.element("td", "tado-status");
+        const icons = this.element("div", "tado-status-icons");
+        if (unavailable) this.statusIcon(icons, "⚠️", "Zone unavailable");
+        else {
+            if (heating > 0) this.statusIcon(icons, "🔥", "Heating");
+            else if (!hotWater && power === "OFF" && heating === 0) this.statusIcon(icons, "❄️", "Frost protection / heating off");
+            if (state.windowOpen) this.statusIcon(icons, "🪟", "Open window");
+            if (hotWater) this.statusIcon(icons, "🩸", "Hot water");
         }
+        statusCell.appendChild(icons);
+        row.appendChild(statusCell);
+        return row;
     },
 
-    getCurrentTemperature: function(zone) {
-        if (zone.state.sensorDataPoints?.insideTemperature?.celsius != null) {
-            return parseFloat(zone.state.sensorDataPoints.insideTemperature.celsius);
+    renderHome(home, zones) {
+        const container = this.element("div", "tado-home-block");
+        if (this.config.showHomeName) {
+            container.appendChild(this.element("div", "tado-home", "🏠 " + home.name));
         }
-        return NaN;
+        const table = this.element("table", "tado-table");
+        if (this.config.showColumnHeaders) {
+            const thead = this.element("thead");
+            const headers = this.element("tr");
+            const columns = [
+                [this.config.zoneColumnName, "tado-zone"],
+                [this.config.tempColumnName, "tado-temp"],
+                [this.config.humidityColumnName, "tado-humidity"],
+                [this.config.statusColumnName, "tado-status"]
+            ];
+            for (const [label, className] of columns) {
+                const header = this.element("th", className, label ?? "");
+                header.setAttribute("scope", "col");
+                headers.appendChild(header);
+            }
+            thead.appendChild(headers);
+            table.appendChild(thead);
+        }
+        const tbody = this.element("tbody");
+        for (const zone of zones) tbody.appendChild(this.renderZone(zone));
+        table.appendChild(tbody);
+        container.appendChild(table);
+        return container;
     },
 
-    getDom: function () {
-        const wrapper = document.createElement("div");
-        wrapper.className = "tado-wrapper";
-
+    getDom() {
+        const wrapper = this.element("div", "tado-wrapper");
+        const messages = {
+            loading: "Loading Tado data...",
+            auth: "Tado authentication required. Check the MagicMirror logs.",
+            authError: "Tado authentication failed. Retrying...",
+            error: "Tado unavailable. Retrying...",
+            rateLimit: "Tado API limit reached. Updates paused.",
+            partial: "Some Tado zones are unavailable."
+        };
         if (!this.tadoData) {
-            wrapper.innerHTML = "Loading Tado data...";
+            wrapper.appendChild(this.element("div", "tado-message", messages[this.status] || messages.loading));
             return wrapper;
         }
 
-        this.tadoData.tadoHomes.forEach((home) => {
-            if (this.config.showHomeName) {
-                const homeTitle = document.createElement("div");
-                homeTitle.className = "tado-home";
-                homeTitle.textContent = `🏠 ${home.name}`;
-                wrapper.appendChild(homeTitle);
-            }
+        const filter = Array.isArray(this.config.showZones) ? this.config.showZones.filter(name => typeof name === "string") : [];
+        let shown = 0;
+        for (const home of this.tadoData.tadoHomes) {
+            if (!home || !Array.isArray(home.zones)) continue;
+            const zones = home.zones.filter(zone => zone && (!filter.length || filter.includes(zone.name)));
+            if (!zones.length) continue;
+            wrapper.appendChild(this.renderHome(home, zones));
+            shown += zones.length;
+        }
+        if (!shown) wrapper.appendChild(this.element("div", "tado-message", "No matching Tado zones."));
 
-            const table = document.createElement("table");
-            table.className = "tado-table";
-
-            if (this.config.showColumnHeaders) {
-                const thead = document.createElement("thead");
-                const headerRow = document.createElement("tr");
-
-                const zoneHeader = document.createElement("th");
-                zoneHeader.textContent = this.config.zoneColumnName.toUpperCase();
-                headerRow.appendChild(zoneHeader);
-
-                const tempHeader = document.createElement("th");
-                tempHeader.textContent = this.config.tempColumnName.toUpperCase();
-                headerRow.appendChild(tempHeader);
-
-                const humidityHeader = document.createElement("th");
-                humidityHeader.textContent = this.config.humidityColumnName;
-                headerRow.appendChild(humidityHeader);
-
-                const statusHeader = document.createElement("th");
-                statusHeader.textContent = this.config.statusColumnName.toUpperCase();
-                headerRow.appendChild(statusHeader);
-
-                thead.appendChild(headerRow);
-                table.appendChild(thead);
-            }
-
-            const zonesToShow = this.config.showZones.length > 0
-                ? home.zones.filter(z => this.config.showZones.includes(z.name))
-                : home.zones;
-
-            const tbody = document.createElement("tbody");
-            zonesToShow.forEach((zone) => {
-                const heatingPower = zone.state.activityDataPoints?.heatingPower?.percentage ?? 0;
-                const frostProtection = zone.state.setting?.power === "OFF" && heatingPower === 0;
-                const windowOpen = zone.state.openWindowDetected?.length > 0;
-
-                const isHotWaterZone = zone.type?.toLowerCase().includes("hotwater") || zone.name.toLowerCase().includes("warm water");
-
-                const currentTempNum = this.getCurrentTemperature(zone);
-                const targetTempNum = parseFloat(zone.state.setting?.temperature?.celsius);
-
-                let tempDisplay = "-";
-                let tempColor = "";
-
-                if (isHotWaterZone && !isNaN(targetTempNum)) {
-                    tempDisplay = targetTempNum.toFixed(1) + "°";
-                    if (targetTempNum < 18) tempColor = "temp-cold";
-                    else if (targetTempNum <= 22) tempColor = "temp-ok";
-                    else tempColor = "temp-hot";
-                } else if (!isNaN(currentTempNum)) {
-                    const currentTempStr = currentTempNum.toFixed(1);
-                    const targetTempStr = frostProtection ? "OFF" : (!isNaN(targetTempNum) ? targetTempNum.toFixed(1) : "-");
-                    tempDisplay = `${currentTempStr}° / ${targetTempStr === "OFF" ? "OFF" : targetTempStr + "°"}`;
-
-                    if (currentTempNum < 18) tempColor = "temp-cold";
-                    else if (currentTempNum <= 22) tempColor = "temp-ok";
-                    else tempColor = "temp-hot";
-                }
-
-                let humidityDisplay = "";
-                if (!isHotWaterZone) {
-                    const humidityNum = zone.state.sensorDataPoints?.humidity?.percentage;
-                    if (!isNaN(humidityNum)) humidityDisplay = `💦 ${humidityNum.toFixed(0)}%`;
-                    else humidityDisplay = "-";
-                }
-
-                let statusIcons = "";
-                if (heatingPower > 0) statusIcons += `<span class="status-icon" title="Heating">🔥</span>`;
-                else if (frostProtection) statusIcons += `<span class="status-icon" title="Frost Protection">❄️</span>`;
-                if (windowOpen) statusIcons += `<span class="status-icon" title="Open Window">🪟</span>`;
-                if (isHotWaterZone) statusIcons += `<span class="status-icon" title="Hot Water">🩸</span>`;
-
-                const row = document.createElement("tr");
-                const tempCell = `<td class="${this.config.useColors ? tempColor : ""}">${tempDisplay}</td>`;
-                const humidityCell = `<td style="text-align: right;">${humidityDisplay}</td>`;
-
-                row.innerHTML = `
-                    <td class="tado-zone">${zone.name}</td>
-                    ${tempCell}
-                    ${humidityCell}
-                    <td>${statusIcons}</td>
-                `;
-                tbody.appendChild(row);
-            });
-
-            table.appendChild(tbody);
-            wrapper.appendChild(table);
-        });
-
-        // Footer: last update
-        if (this.config.showLastUpdate && this.tadoData?.lastUpdate) {
-            const lastUpdateDiv = document.createElement("div");
-            lastUpdateDiv.className = "last-update";
-
-            const date = new Date(this.tadoData.lastUpdate);
-            const hours = date.getHours().toString().padStart(2, "0");
-            const minutes = date.getMinutes().toString().padStart(2, "0");
-
-            lastUpdateDiv.textContent = `${this.config.lastUpdateName}: ${hours}:${minutes}`;
-            wrapper.appendChild(lastUpdateDiv);
+        if (this.status !== "ready") {
+            const message = messages[this.status] || messages.error;
+            const stale = this.status !== "partial";
+            wrapper.appendChild(this.element("div", "tado-message", message + (stale ? " Showing last available data." : "")));
+            if (stale) wrapper.classList.add("tado-stale");
         }
 
+        if (this.config.showLastUpdate && typeof this.tadoData.lastUpdate === "number") {
+            const date = new Date(this.tadoData.lastUpdate);
+            if (Number.isFinite(date.getTime())) {
+                const time = String(date.getHours()).padStart(2, "0") + ":" + String(date.getMinutes()).padStart(2, "0");
+                const today = new Date();
+                const displayTime = date.toDateString() === today.toDateString() ? time : date.toLocaleDateString() + " " + time;
+                wrapper.appendChild(this.element("div", "last-update", (this.config.lastUpdateName ?? "") + ": " + displayTime));
+            }
+        }
         return wrapper;
     }
 });
