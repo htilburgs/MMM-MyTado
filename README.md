@@ -27,7 +27,7 @@ npm ci
 
 For the stable version, clone the repository without the `--branch dev` option and follow the README of the stable branch.
 
-## Updating an existing installation
+## Updating an existing installation to v1.1.0
 
 Stop MagicMirror before updating and make a backup **outside** the MagicMirror web directory. The old token file may contain credentials, so keep the backup private. Keep the existing module directory name and the legacy token file (if present) so it can migrate automatically.
 
@@ -36,7 +36,6 @@ If you have a Git checkout and want to test the development version, first check
 ```bash
 cd ~/MagicMirror/modules/MMM-MyTado
 git fetch origin
-git switch dev
 git pull --ff-only origin dev
 npm ci
 npm run check
@@ -149,8 +148,9 @@ The automated tests use fake Tado responses and a minimal DOM implementation. Th
 - v1.0.1 – Last update option
 - v1.0.2 – Home name and status icon alignment
 - v1.0.3 – Debug option
-- v1.0.4 - Fix for tado° hot-water zone ID 0, safe validation diagnostics, and two regression tests.
-- v1.0.4-dev.1 – Development candidate: bulk polling, shared scheduler, rate-limit handling, safe token storage, safer DOM rendering, better error/status handling, tests and updated documentation.
+- v1.0.4 - Bulk polling, shared scheduler, rate-limit handling, safe token storage, safer DOM rendering, better error/status handling, tests and updated documentation.
+- v1.0.5 - Fix for tado° hot-water zone ID 0, safe validation diagnostics, and two regression tests.
+- v1.1.0 - Add Battery status information 
 
 ## Credits
 
