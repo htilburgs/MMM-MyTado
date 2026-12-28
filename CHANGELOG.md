@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.4-dev.2
+
+- Fixed hot-water zone ID 0 incorrectly being rejected by metadata validation.
+- Kept positive home IDs and rejected negative or invalid zone IDs.
+- Added safe validation messages without logging account or zone details.
+- Added regression tests for zone 0 and invalid IDs (28 tests total).
+- Hot-water fix confirmed on a real MagicMirror installation; full live regression testing of this packaged release remains pending.
+
 ## 1.0.4-dev.1
 
 Development candidate for testing before v1.0.4.

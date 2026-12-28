@@ -77,6 +77,36 @@ test("initial refresh uses one batch per home and exposes no account data", asyn
     s.poller.stop();
 });
 
+test("hot-water zone ID 0 is accepted and delivered alongside heating zones", async () => {
+    const s = setup({ client: {
+        getZones: async () => [
+            { id: 0, name: "Hot Water", type: "HOT_WATER" },
+            { id: 1, name: "Living room", type: "HEATING" }
+        ],
+        getZoneStates: async () => ({ zoneStates: {
+            "0": { setting: { power: "ON", temperature: { celsius: 55 } } },
+            "1": { sensorDataPoints: { insideTemperature: { celsius: 20 } } }
+        } })
+    } });
+    await s.start();
+    assert.equal(s.last().status, "ready");
+    assert.equal(s.last().tadoHomes[0].zones[0].id, 0);
+    assert.equal(s.last().tadoHomes[0].zones[0].state.targetTemperature, 55);
+    assert.equal(s.last().tadoHomes[0].zones[1].state.currentTemperature, 20);
+    s.poller.stop();
+});
+
+test("negative zone IDs are rejected with safe validation diagnostics", async () => {
+    const s = setup({ client: {
+        getZones: async () => [{ id: -1, name: "private-name", type: "HEATING" }]
+    } });
+    await s.start();
+    assert.equal(s.last().status, "error");
+    assert.match(s.warnings.join(" "), /Invalid zone metadata/);
+    assert.doesNotMatch(s.warnings.join(" "), /private-name/);
+    s.poller.stop();
+});
+
 test("later polls reuse metadata and cache; daily metadata refresh", async () => {
     const s = setup();
     await s.start();
@@ -157,6 +187,7 @@ test("malformed bulk response does not replace last successful snapshot", async 
     await s.tick();
     assert.equal(s.last().status, "error");
     assert.equal(s.last().lastUpdate, before);
+    assert.match(s.warnings.join(" "), /Invalid zoneStates response/);
     s.poller.stop();
 });
 

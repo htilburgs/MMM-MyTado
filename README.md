@@ -3,7 +3,7 @@ A [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror) module for disp
 
 ![MMM-MyTado screenshot](screenshot.png)
 
-> **Development version (v1.0.4-dev.1):** This branch is intended for testing before merging into the stable branch. Live tado° and MagicMirror testing is still required.
+> **Development version (v1.0.4-dev.2):** This branch is intended for testing before merging into the stable branch. Live tado° and MagicMirror testing is still required.
 
 ## Features
 
@@ -151,6 +151,7 @@ The automated tests use fake Tado responses and a minimal DOM implementation. Th
 - v1.0.1 – Last update option
 - v1.0.2 – Home name and status icon alignment
 - v1.0.3 – Debug option
+- v1.0.4-dev.2 – Fix for tado° hot-water zone ID 0, safe validation diagnostics, and two regression tests.
 - v1.0.4-dev.1 – Development candidate: bulk polling, shared scheduler, rate-limit handling, safe token storage, safer DOM rendering, better error/status handling, tests and updated documentation.
 
 ## Credits
