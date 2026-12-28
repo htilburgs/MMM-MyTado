@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.4-dev.6
+
+- Reduced horizontal table-cell padding and reserved more available width for zone names.
+- Prevented zone-name and status-icon wrapping; status icons remain horizontal.
+- No changes to the backend, data collection, configuration or request budget.
+
 ## 1.0.4-dev.5
 
 - Always display battery icons in the existing status column.
