@@ -123,16 +123,23 @@ Module.register("MMM-MyTado", {
 
         const statusCell = this.element("td", "tado-status");
         const icons = this.element("div", "tado-status-icons" + (compactBattery ? " tado-status-icons-compact" : ""));
-        if (unavailable) this.statusIcon(icons, "⚠️", "Zone unavailable");
+        const activityIcons = this.element("div", "tado-activity-icons");
+        if (unavailable) this.statusIcon(activityIcons, "⚠️", "Zone unavailable");
         else {
-            if (heating > 0) this.statusIcon(icons, "🔥", "Heating");
-            else if (!hotWater && power === "OFF" && heating === 0) this.statusIcon(icons, "❄️", "Frost protection / heating off");
-            if (state.windowOpen) this.statusIcon(icons, "🪟", "Open window");
-            if (hotWater) this.statusIcon(icons, "🩸", "Hot water");
+            if (heating > 0) this.statusIcon(activityIcons, "🔥", "Heating");
+            else if (!hotWater && power === "OFF" && heating === 0) this.statusIcon(activityIcons, "❄️", "Frost protection / heating off");
+            if (state.windowOpen) this.statusIcon(activityIcons, "🪟", "Open window");
+            if (hotWater) this.statusIcon(activityIcons, "🩸", "Hot water");
         }
-        if (compactBattery && !hotWater && zone.type === "HEATING") {
-            const batteryIcon = this.renderBatteryIndicator(zone);
-            if (batteryIcon) icons.appendChild(batteryIcon);
+        icons.appendChild(activityIcons);
+        if (compactBattery) {
+            // Reserve the right-hand slot even when a zone has no battery indicator.
+            const batteryIcons = this.element("div", "tado-battery-icons");
+            if (!hotWater && zone.type === "HEATING") {
+                const batteryIcon = this.renderBatteryIndicator(zone);
+                if (batteryIcon) batteryIcons.appendChild(batteryIcon);
+            }
+            icons.appendChild(batteryIcons);
         }
         statusCell.appendChild(icons);
         row.appendChild(statusCell);

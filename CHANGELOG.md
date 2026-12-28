@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.4-dev.8
+
+- Aligned heating, window and hot-water icons in a left-hand slot and battery icons in a right-hand slot within the existing status column. Empty slots preserve alignment without visible placeholders.
+- Preserved the four-column layout and all data collection, configuration and API behavior.
+- Added a regression test for the separate icon groups.
+
 ## 1.0.4-dev.7
 
 - Restricted battery aggregation and display to heating zones. Hot-water zones never show a battery status, even when a shared device reports one.

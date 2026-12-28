@@ -1,6 +1,6 @@
 {
   "name": "mmm-mytado",
-  "version": "1.0.4-dev.7",
+  "version": "1.0.4-dev.8",
   "description": "MagicMirror² module for tado° heating and hot water",
   "main": "MMM-MyTado.js",
   "dependencies": {

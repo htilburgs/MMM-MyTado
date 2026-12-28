@@ -236,3 +236,36 @@ test("only heating zones show a battery, even when hot water reports battery dat
         assert.equal(all(dom, "th").length, 4);
     }
 });
+
+test("activity and battery icons use separate slots in the same status cell", () => {
+    const instance = moduleInstance({ showBatteryStatus: true, showLowBatteryOnly: false });
+    push(instance, [
+        withBattery("Heating", battery(1, 0, 0)),
+        withBattery("Battery only", battery(0, 1, 0), { power: "ON", heatingPower: 0 }),
+        zone("Hot Water", { power: "ON", targetTemperature: 55 }, "HOT_WATER"),
+        withBattery("Heating without battery", null)
+    ]);
+    const dom = instance.getDom();
+    const rows = all(dom, "tbody")[0].children;
+    const groups = rows.map(row => row.children[3].children[0].children);
+    assert.equal(all(dom, "th").length, 4);
+    for (const [activity, batterySlot] of groups) {
+        assert.equal(activity.className, "tado-activity-icons");
+        assert.equal(batterySlot.className, "tado-battery-icons");
+    }
+    assert.match(text(groups[0][0]), /🔥/);
+    assert.match(text(groups[0][0]), /🪟/);
+    assert.match(text(groups[0][1]), /🔋/);
+    assert.equal(groups[1][0].children.length, 0);
+    assert.match(text(groups[1][1]), /🪫/);
+    assert.match(text(groups[2][0]), /🩸/);
+    assert.equal(groups[2][1].children.length, 0);
+    assert.match(text(groups[3][0]), /🔥/);
+    assert.equal(groups[3][1].children.length, 0);
+
+    const disabled = moduleInstance({ showBatteryStatus: false });
+    push(disabled, [withBattery("Heating", battery(0, 1, 0))]);
+    const icons = all(disabled.getDom(), "tbody")[0].children[0].children[3].children[0];
+    assert.equal(icons.children.length, 1);
+    assert.equal(icons.className, "tado-status-icons");
+});

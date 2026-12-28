@@ -62,6 +62,31 @@
     white-space: nowrap;
 }
 
+/* A single status cell with aligned activity (left) and battery (right) slots. */
+.tado-wrapper .tado-activity-icons,
+.tado-wrapper .tado-battery-icons {
+    display: flex;
+    gap: 3px;
+    flex-wrap: nowrap;
+    align-items: center;
+}
+
+.tado-wrapper .tado-status-icons-compact {
+    width: auto;
+    margin-left: 0;
+    justify-content: space-between;
+}
+
+.tado-wrapper .tado-status-icons-compact .tado-activity-icons,
+.tado-wrapper .tado-status-icons-compact .tado-battery-icons {
+    flex: 0 0 auto;
+    min-width: 1.3em;
+}
+
+.tado-wrapper .tado-battery-icons {
+    justify-content: flex-end;
+}
+
 .tado-wrapper .status-icon {
     display: inline-block;
     flex: 0 0 auto;
