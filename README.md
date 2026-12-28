@@ -121,7 +121,7 @@ To intentionally reauthorize, stop MagicMirror, delete the private refresh-token
 
 tado° [documents](https://help.tado.com/en/articles/12165739-limitation-for-rest-api-usage) 100 REST requests per day on free accounts and 20,000 per day for Auto-Assist/AI Assist subscribers.
 
-The old version used one account request, one zone-list request per home, and one request per selected zone on every poll. The new version uses:
+The previous version used one account request, one zone-list request per home, and one request per selected zone on every poll. As of version v1.1.0 it uses:
 - one state request per nonempty home per poll, independent of the number of zones;
 - one account request and one zone-list request per home, normally once per day;
 - a quicker metadata refresh after a detected zone-list mismatch when metadata is at least an hour old.
@@ -151,7 +151,7 @@ The automated tests use fake Tado responses and a minimal DOM implementation. Th
 - v1.0.1 – Last update option
 - v1.0.2 – Home name and status icon alignment
 - v1.0.3 – Debug option
-- v1.0.4-dev.2 – Fix for tado° hot-water zone ID 0, safe validation diagnostics, and two regression tests.
+- v1.0.4 - Fix for tado° hot-water zone ID 0, safe validation diagnostics, and two regression tests.
 - v1.0.4-dev.1 – Development candidate: bulk polling, shared scheduler, rate-limit handling, safe token storage, safer DOM rendering, better error/status handling, tests and updated documentation.
 
 ## Credits
