@@ -35,8 +35,6 @@ cd MMM-MyTado
 npm ci
 ```
 
-For the stable version, clone the repository without the `--branch dev` option and follow the README of the stable branch.
-
 ## Updating an existing installation to v1.1.0
 
 Stop MagicMirror before updating and make a backup **outside** the MagicMirror web directory. The old token file may contain credentials, so keep the backup private. Keep the existing module directory name and the legacy token file (if present) so it can migrate automatically.
