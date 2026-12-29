@@ -31,8 +31,6 @@ For the stable version, clone the repository without the `--branch dev` option a
 
 Stop MagicMirror before updating and make a backup **outside** the MagicMirror web directory. The old token file may contain credentials, so keep the backup private. Keep the existing module directory name and the legacy token file (if present) so it can migrate automatically.
 
-If you have a Git checkout and want to test the development version, first check for local changes using `git status`. Commit or back up your own changes before switching branches:
-
 ```bash
 cd ~/MagicMirror/modules/MMM-MyTado
 git fetch origin
@@ -41,8 +39,6 @@ npm ci
 npm run check
 npm test
 ```
-
-If Git does not automatically track the remote branch, use `git switch -c dev --track origin/dev` instead of `git switch dev` on your first switch to the branch.
 
 For a manual ZIP update, copy the extracted files and directories into the existing module directory and execute the three npm commands above. Keep the legacy token for automatic migration. Never upload local credentials, runtime data, or `node_modules` to GitHub.
 
@@ -137,8 +133,6 @@ npm run check
 npm test
 npm audit --omit=dev
 ```
-
-GitHub Actions runs syntax checks and the test suite on push and pull requests targeting `main` or `dev` (when actions are enabled). It tests Node.js 22, 24 and 26 without requiring credentials.
 
 The automated tests use fake Tado responses and a minimal DOM implementation. They also verify the actual installed client's bulk API method and rate-limit access. They do not connect to a real tado° account or run a real MagicMirror/Electron browser. Do a live smoke test after installation: authorize, verify current temperature / target, heating, humidity, hot water, zone filtering, and check that the next refresh occurs only once.
 
