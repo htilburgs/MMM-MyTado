@@ -93,6 +93,10 @@ Changing the display options requires no extra API requests. Multiple module ins
 ## Authentication
 
 The first time you run the module, tado° requires device authorization. Check the MagicMirror server logs for:
+```
+pm2 logs MagicMirror --lines 100 --nostream | grep "Device authentication required" | tail -1
+```
+
 
 ```
 MMM-MyTado: Device authentication required. Open: https://login.tado.com/oauth2/device?user_code=...
