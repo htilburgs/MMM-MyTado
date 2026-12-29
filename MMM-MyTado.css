@@ -1,28 +1,99 @@
-/* MMM-MyTado.css */
-
-/* Wrapper for the module */
+/* Scope module styles to its own wrapper. */
 .tado-wrapper {
     margin: 10px;
     font-family: sans-serif;
 }
 
-/* Home title */
-.tado-home {
+.tado-wrapper .tado-home {
     font-weight: bold;
     font-size: 1.2rem;
     margin-top: 15px;
     margin-bottom: 5px;
     color: white;
-    text-align: right !important;
+    text-align: right;
 }
 
-/* Column headers */
-.tado-table th {
+.tado-wrapper .tado-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+}
+
+.tado-wrapper .tado-table th {
     text-transform: uppercase;
 }
 
-/* Update status */
-.last-update {
+.tado-wrapper .tado-table th,
+.tado-wrapper .tado-table td {
+    padding: 2px 3px;
+    vertical-align: middle;
+}
+
+.tado-wrapper .tado-zone {
+    color: #b8b8b8;
+    font-weight: bold;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.tado-wrapper .tado-temp,
+.tado-wrapper .tado-humidity,
+.tado-wrapper .tado-status {
+    width: 1%;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.tado-wrapper .tado-battery-normal { color: #28a745; }
+.tado-wrapper .tado-battery-low { color: #ff5555; }
+.tado-wrapper .tado-battery-unknown { color: #aaa; }
+
+.tado-wrapper .temp-cold { color: #1e90ff; }
+.tado-wrapper .temp-ok { color: #28a745; }
+.tado-wrapper .temp-hot { color: #ff4500; }
+
+.tado-wrapper .tado-status-icons {
+    display: flex;
+    gap: 3px;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    width: max-content;
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+/* A single status cell with aligned activity (left) and battery (right) slots. */
+.tado-wrapper .tado-activity-icons,
+.tado-wrapper .tado-battery-icons {
+    display: flex;
+    gap: 3px;
+    flex-wrap: nowrap;
+    align-items: center;
+}
+
+.tado-wrapper .tado-status-icons-compact {
+    width: auto;
+    margin-left: 0;
+    justify-content: space-between;
+}
+
+.tado-wrapper .tado-status-icons-compact .tado-activity-icons,
+.tado-wrapper .tado-status-icons-compact .tado-battery-icons {
+    flex: 0 0 auto;
+    min-width: 1.3em;
+}
+
+.tado-wrapper .tado-battery-icons {
+    justify-content: flex-end;
+}
+
+.tado-wrapper .status-icon {
+    display: inline-block;
+    flex: 0 0 auto;
+}
+
+.tado-wrapper .last-update,
+.tado-wrapper .tado-message {
     font-size: 0.6em;
     color: #ccc;
     margin-top: 5px;
@@ -30,25 +101,7 @@
     width: 100%;
 }
 
-/* Zone names */
-.tado-zone {
-    color: #b8b8b8;
-    font-weight: bold;
+.tado-wrapper .tado-stale .tado-table,
+.tado-wrapper.tado-stale .tado-table {
+    opacity: 0.8;
 }
-
-/* Humidity column - right aligned */
-.tado-table td.tado-humidity {
-    text-align: right !important;
-}
-
-/* Temperature colors */
-.temp-cold { color: #1e90ff; }   /* cold */
-.temp-ok { color: #28a745; }     /* comfortable */
-.temp-hot { color: #ff4500; }    /* hot */
-
-/* Status Icons - right aligned */
-.status-icon { 
-    display: flex;
-    justify-content: right;
-}
-

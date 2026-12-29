@@ -1,0 +1,8 @@
+node_modules/
+tado_refresh_token.json
+*.tmp
+.env
+refresh-token.json
+request-budget.json
+*.log
+.DS_Store
