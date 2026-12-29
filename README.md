@@ -13,7 +13,7 @@ A [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror) module for disp
 * The hot water temperature (🩸)
 * Frost Protection (❄️)
 * Open Window (🪟)
-* Battery Status ()
+* Battery Status (🔋|🪫)
 
 ### Features
 
