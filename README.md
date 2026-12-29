@@ -117,7 +117,7 @@ To intentionally reauthorize, stop MagicMirror, delete the private refresh-token
 
 ## API usage and limits
 
-tado° [documents](https://help.tado.com/en/articles/12165739-limitation-for-rest-api-usage) 100 REST requests per day on free accounts and 20,000 per day for Auto-Assist/AI Assist subscribers.
+Tado° [documents](https://help.tado.com/en/articles/12165739-limitation-for-rest-api-usage) 100 REST requests per day on free accounts and 20,000 per day for Auto-Assist/AI Assist subscribers.
 
 The previous version used one account request, one zone-list request per home, and one request per selected zone on every poll. As of version v1.1.0 it uses:
 - one state request per nonempty home per poll, independent of the number of zones;
