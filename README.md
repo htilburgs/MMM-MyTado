@@ -70,8 +70,8 @@ Add the following to the `modules` array in MagicMirror's `config/config.js`:
         showColumnHeaders: true,
         useColors: true,
         showLastUpdate: true,
-        showBatteryStatus: true,
-        showLowBatteryOnly: false,
+        showBatteryStatus: false,
+        showLowBatteryOnly: true,
         batteryUpdateInterval: 21600000,
         debug: false,
         zoneColumnName: "ZONE",
@@ -92,8 +92,8 @@ Add the following to the `modules` array in MagicMirror's `config/config.js`:
 | `showColumnHeaders` | `true` | Show table headers. |
 | `useColors` | `true` | Display room temperature colors. Hot-water temperatures are not classified as room temperatures. |
 | `showLastUpdate` | `true` | Show time of the last successful data response; date is included for older data. |
-| `showBatteryStatus` | `true` | Show the battery status. |
-| `showLowBatteryOnly` | `false` | Show only the Low Batteries. |
+| `showBatteryStatus` | `false` | Show the battery status. |
+| `showLowBatteryOnly` | `true` | Show only the Low Batteries. |
 | `batteryUpdateInterval`| `21600000` | Updates 4 times a day the battery status (every 6 hours). |
 | `debug` | `false` | Enable additional non-sensitive server debugging. MagicMirror's log level must also permit debug output. |
 | `zoneColumnName` | `"ZONE"` | Zone header. |
