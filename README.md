@@ -149,7 +149,7 @@ If a refresh fails, the last complete snapshot remains on screen with an error i
 npm ci
 npm run check
 npm test
-npm audit --omit=dev
+npm audit
 ```
 
 The automated tests use fake Tado responses and a minimal DOM implementation. They also verify the actual installed client's bulk API method and rate-limit access. They do not connect to a real tado° account or run a real MagicMirror/Electron browser. Do a live smoke test after installation: authorize, verify current temperature / target, heating, humidity, hot water, zone filtering, and check that the next refresh occurs only once.
