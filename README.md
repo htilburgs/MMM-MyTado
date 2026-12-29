@@ -1,7 +1,8 @@
 # MMM-MyTado
 A [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror) module for displaying tado° thermostat information. Inspired by Wouter Eekhout's original MMM-Tado module.
 
-<img width="402" height="272" alt="SCR-20260226-ukba" src="https://github.com/user-attachments/assets/d3121022-f48e-4c22-9f9b-e2c04a2189d5" />
+<img width="402" height="272" alt="SCR-20261229-msdp" src="https://github.com/user-attachments/assets/5a29854d-cec1-465f-95ee-99951c091bac" />
+
 
 ## Features
 
