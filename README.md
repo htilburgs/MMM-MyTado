@@ -42,7 +42,7 @@ Stop MagicMirror before updating and make a backup **outside** the MagicMirror w
 ```bash
 cd ~/MagicMirror/modules/MMM-MyTado
 git fetch origin
-git pull --ff-only origin dev
+git pull --ff-only
 npm ci
 npm run check
 npm test
