@@ -27,12 +27,10 @@ A [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror) module for disp
 This revision targets the classic tado° zone API (V3/V3+). tado° X uses a different room API and is not supported or validated by this module. The REST API is not officially supported for third-party integrations; future API changes may affect the module.
 
 ## Installation
-
-Install the development branch for testing:
-
-```bash
-cd ~/MagicMirror/modules
-git clone --branch dev https://github.com/htilburgs/MMM-MyTado.git
+Clone this repository in your modules folder, and install dependencies:
+```
+cd ~/MagicMirror/modules 
+git clone https://github.com/htilburgs/MMM-MyTado.git
 cd MMM-MyTado
 npm ci
 ```
