@@ -3,8 +3,19 @@ A [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror) module for disp
 
 <img width="402" height="272" alt="SCR-20261229-msdp" src="https://github.com/user-attachments/assets/5a29854d-cec1-465f-95ee-99951c091bac" />
 
+## The module displays the following information:
 
-## Features
+* The Home name (🏠)
+* The Zone names (Configurable names)
+* The current temperature and the target temperature
+* A symbol (🔥) to show if the heater is currently active.
+* The humidity (💦)
+* The hot water temperature (🩸)
+* Frost Protection (❄️)
+* Open Window (🪟)
+* Battery Status ()
+
+### Features
 
 - Home and zone names, optional zone filter.
 - Current and target temperature, humidity, heating activity, heating off/frost protection, open window and hot-water status.
